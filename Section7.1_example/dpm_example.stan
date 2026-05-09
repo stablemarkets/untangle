@@ -48,25 +48,24 @@ parameters {
   
   vector<lower=0>[K] tau_mix0;
   vector<lower=0>[K] tau_mix1;
-  real <lower=0,upper=1> q[K];
+  real <lower=0,upper=1> q[K-1];
   real <lower=0> alpha;
   
   real y_1m[n_0];
   real y_0m[n_1];
   
-  real xi1;
-  real xi2;
-  
 }
 
 transformed parameters{
+
   simplex[K] w;
-  
-  w[1] = q[1];
-  for(j in 2:(K-1) ){
-    w[j] = q[j]*(1-q[j-1])*w[j-1]/q[j-1];
+  real stick_remain = 1;
+
+  for (j in 1:(K - 1)) {
+    w[j] = q[j] * stick_remain;
+    stick_remain -= w[j];
   }
-  w[K] = 1 - sum(w[1:(K-1)]);
+  w[K] = stick_remain;   
   
 }
 
@@ -91,11 +90,9 @@ model {
   sigma1 ~ normal(0,1);
   sigma0 ~ normal(0,1);
   
-  xi1 ~ normal(0,1);
-  xi2 ~ normal(0,1);
-  
+  q ~ beta(1, alpha);
+      
   for(j in 1:K){
-    q[j] ~ beta(1, alpha);
     
     mu_x[j] ~ normal(cx,dx);
     phi_x[j] ~ normal(ax,bx);

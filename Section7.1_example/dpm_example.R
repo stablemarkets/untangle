@@ -2,7 +2,7 @@ library(rstan)
 library(scales)
 
 n <- 300 
-set.seed(3)
+set.seed(312)
 
 l = seq(1,pi, length.out = n) + rnorm(n,0,.1) # confounder
 a = rbinom(n, 1, plogis( -2 + .1*l) )
@@ -46,16 +46,17 @@ post1 = extract(fit, pars= c('cond_mean_y_a1') )$cond_mean_y_a1
 post0 = extract(fit, pars= c('cond_mean_y_a0') )$cond_mean_y_a0
 
 
-png("dpm_example.png", width=800, height=800)
-par(mfrow=c(2,2))
-
+png("dpm_example.png", width=1000, height=400)
+par(mfrow=c(1,3))
 plot(d$l[d$a==0], d$y[d$a==0], xlim=c(.9,3.3), pch=20,col=alpha('black',alpha=.2),
-     xlab='L', ylab='Y', ylim=c(-1.5,1.5), 
-     main='Posterior Draws of E[Y|A=a,L=l] \nDPM Model')
+     xlab='L', ylab='Y', ylim=c(-1.7,1.7), 
+     main='Posterior Draws of E[Y|A=a,L=l] \nDPM Model', 
+     cex.axes=1.5, cex.main=1.5)
 
 legend('bottomleft', 
        legend=c('a=1','a=0'),
-       col = c('steelblue','black'), bty='n', lty=1, lwd=2 )
+       col = c('steelblue','black'), bty='n', lty=1, lwd=2, 
+       cex=1.5)
 
 for(j in 1:50){
   lines(grid, post0[100+j,], col=alpha('darkgray',alpha=.8), pch=20)
@@ -67,25 +68,19 @@ for(j in 1:50){
 }
 lines(grid, apply(post1,2,mean), col='darkblue', lwd=2) 
 
-points(d$l[d$a==1], d$y[d$a==1], col=alpha('lightblue',alpha=.5),, pch=20)
+points(d$l[d$a==1], d$y[d$a==1], col=alpha('darkblue',alpha=.5),, pch=20)
 points(d$l[d$a==0], d$y[d$a==0], col=alpha('black',alpha=.2),, pch=20)
 
 
 cate = post1 - post0
 post_mean_cate = apply(cate,2,mean)
 plot(grid, post_mean_cate, xlim=c(.9,3.3), type='l',col='black',
-     xlab='L', ylab='CATE', ylim=c(-2.5,2), 
-     main='Posterior Draws of CATE \nDPM Model')
+     xlab='L', ylab='CATE', ylim=c(-4,2.5), 
+     main='Posterior of CATE/ITEs \nDPM Model', 
+     cex.labs=1.5, cex.main=1.5)
 
-for(j in 1:50){
-  lines(grid, cate[100+j,], col=alpha('steelblue',alpha=.5), pch=20)
-}
-lines(grid, post_mean_cate, col='darkblue', lwd=2)
-lines(grid, sin(2*grid)-sin(3*grid), col='red', lwd=2)
-
-legend('bottomleft', 
-       legend=c('CATE Posterior','True CATE'),
-       col = c('steelblue','red'), bty='n', lty=1, lwd=2 )
+y1_m = extract(fit, pars= c('y_1m') )$y_1m
+y0_m = extract(fit, pars= c('y_0m') )$y_0m
 
 y1_m = extract(fit, pars= c('y_1m') )$y_1m
 y0_m = extract(fit, pars= c('y_0m') )$y_0m
@@ -96,21 +91,22 @@ ite = matrix(NA, nrow=n, ncol=1000)
 ite[d$a==1, ] = ite_1
 ite[d$a==0, ] = ite_0
 
-plot(d$l, apply(ite, 1, mean), ylim=c(-3,2), col='steelblue', pch=20, 
-     xlim = c(.9, 3.1), 
-     xlab = 'L_i, i=1,2,...,n', ylab='ITE of Each Unit, i',
-     main = 'Posterior of ITEs \nDPM Model')
-lwr = apply(ite, 1, quantile, prob=.05)
-upr = apply(ite, 1, quantile, prob=.95)
-segments(d$l, lwr, d$l, upr, col='steelblue')
+lwr = apply(ite, 1, quantile, prob=.025)
+upr = apply(ite, 1, quantile, prob=.975)
+segments(d$l, lwr, d$l, upr, col='gray')
+points(d$l, apply(ite, 1, mean), col='darkgray', pch=20)
 
-ite_true = y1 - y0
-points(d$l,ite_true, pch=20, col='red',cex=.5)
+
+for(j in 1:50){
+  lines(grid, cate[100+j,], col=alpha('steelblue',alpha=.5), pch=20)
+}
+lines(grid, post_mean_cate, col='darkblue', lwd=2)
+# lines(grid, sin(2*grid)-sin(3*grid), col='red', lwd=2)
 
 legend('bottomleft', 
-       legend=c('ITE Posterior','True ITE'),
-       col = c('steelblue','red'), bty='n', 
-       lty=c(1,NA), lwd=c(2,NA), pch=c(20, 20)  )
+       legend=c('Posterior Draws/Mean of CATE','Posterior Draws/Mean of ITEs'),
+       col = c('steelblue','darkgray'), bty='n', lty=1, lwd=2, 
+       pch=c(NA, 20), cex=1.5)
 
 postl = extract(fit, pars= c('cond_density_l') )$cond_density_l
 
@@ -123,9 +119,8 @@ for(j in 1:50){
 lines(grid, apply(postl,2, mean), col='blue', lwd=2)
 
 legend('topleft', 
-       legend=c('Posterior of Covariate Density','Observed Data'),
+       legend=c('Posterior Draws/Mean of Covariate Density','Observed Data'),
        col = c('steelblue','gray'), bty='n', 
-       lty=c(1,NA), lwd=c(2,NA), pch=c(NA, 15)  )
-
+       lty=c(1,NA), lwd=c(2,NA), pch=c(NA, 15), cex=1.5  )
 dev.off()
 

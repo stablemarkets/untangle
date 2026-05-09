@@ -3,7 +3,7 @@ library(scales)
 library(latex2exp)
 
 n <- 300 
-set.seed(3)
+set.seed(1)
 
 l = seq(1,pi, length.out = n) + rnorm(n,0,.1) # confounder
 a = rbinom(n, 1, plogis( -2 + .1*l) )
@@ -68,6 +68,14 @@ points(grid[plot_unit], post[plot_draw, plot_unit], col=alpha('red',alpha=.9), p
 val = post[plot_draw, plot_unit]
 text( grid[plot_unit]+.05, val+.05, val, col='red')
 
+# truth = numeric(length = length(grid))
+# for (pu in 1:length(grid)){
+#   y0rep = rnorm( n = 5000000, sin(3*grid[pu]), .1*grid[pu])
+#   y1rep = rnorm( n = 5000000, sin(2*grid[pu]) + .5*(y0 - sin(3*grid[pu])), .07*grid[pu])
+#   truth[pu] = mean(y1rep>-.5 & y0rep > -.5)
+# }
+# points(grid, truth, col='purple')
+# # pretty good for 1 data set with only 300 subjects.
 
 mc_drawsy0 = posty0[plot_draw, plot_unit,]
 mc_drawsy1 = posty1[plot_draw, plot_unit,]
@@ -87,8 +95,8 @@ points(mc_drawsy0, mc_drawsy1, col= ifelse(mc_drawsy1>-.5 & mc_drawsy0 >-.5, 're
 abline(h=0, lty=2)
 abline(v=0, lty=2)
 
-text(.1,1.5, paste0(' of draws land in shaded area'))
-text(-2,1.5, paste0(val*100,'% '), col='red')
+text(.1,2, paste0(' of draws land in shaded area'))
+text(-2,2, paste0(val*100,'% '), col='red')
 dev.off()
 
 mean(mc_drawsy1>-.5 & mc_drawsy0 >-.5)
