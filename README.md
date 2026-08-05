@@ -4,7 +4,7 @@
 
 This repository contains example code used in the paper "Untangling Sample and Population Level Estimands in Bayesian Causal Computation":
 
-https://www.degruyterbrill.com/document/doi/10.1515/jci-2025-0058/html]https://www.degruyterbrill.com/document/doi/10.1515/jci-2025-0058/html)
+[https://www.degruyterbrill.com/document/doi/10.1515/jci-2025-0058/html]https://www.degruyterbrill.com/document/doi/10.1515/jci-2025-0058/html)
 
 If using LaTeX, you can cite in the .bib file as:
 
